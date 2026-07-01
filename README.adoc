@@ -1,8 +1,3 @@
-=== Getting Started
-
-* Create a git repo from this template
-* Clone the repo and *cd* into it
-
 === Lab Overview
 
 This lab teaches you how to **use grep and regular expressions to analyze text**.
