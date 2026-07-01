@@ -1,0 +1,217 @@
+= grep Options and Flags
+
+== Essential grep Options
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Now that you know basic grep, let's talk about the flags that make it truly powerful. I use these every day -- especially `-r`, `-n`, and `-v`. Learn these well and you'll be able to slice through any log file or config in seconds.
+
+-Nate
+====
+
+Knowing the right `grep` option saves you from writing complicated commands. Here are the ones every sysadmin needs.
+
+== Counting Matches with -c
+
+Instead of printing matching lines, `-c` just gives you the count:
+
+[source,bash,role=execute]
+----
+grep -c 'admin' ~/grep-lab/access.log
+----
+
+How many times did manager_scott show up in the access log?
+
+[source,bash,role=execute]
+----
+grep -c 'manager_scott' ~/grep-lab/access.log
+----
+
+== Line Numbers with -n
+
+When troubleshooting, you often need to know *where* a match is in the file. The `-n` flag adds line numbers:
+
+[source,bash,role=execute]
+----
+grep -n 'ERROR' ~/grep-lab/access.log
+----
+
+[source,bash,role=execute]
+----
+grep -n 'Failed' ~/grep-lab/syslog-extract.txt
+----
+
+This is especially helpful when you need to open a file and jump to a specific line for context.
+
+== Inverting Matches with -v
+
+Sometimes you want everything *except* lines matching a pattern. The `-v` flag inverts the match:
+
+[source,bash,role=execute]
+----
+grep -v '#' ~/grep-lab/network-hosts.txt
+----
+
+That filters out all comment lines. You can combine it with `-v` on empty lines to get a clean view:
+
+[source,bash,role=execute]
+----
+grep -v '^#' ~/grep-lab/network-hosts.txt | grep -v '^$'
+----
+
+== Whole Word Matching with -w
+
+Plain `grep` matches substrings. The word "admin" would also match "administrator" or "sysadmin". Use `-w` to match whole words only:
+
+[source,bash,role=execute]
+----
+grep -w 'admin' ~/grep-lab/access.log
+----
+
+Compare with a search without `-w` in the employees file:
+
+[source,bash,role=execute]
+----
+grep 'admin' ~/grep-lab/employees.txt
+----
+
+[source,bash,role=execute]
+----
+grep -w 'admin' ~/grep-lab/employees.txt
+----
+
+Notice the difference -- without `-w`, "nate.admin@superbiz.com" matches because it contains "admin" as a substring.
+
+== Listing Filenames with -l
+
+When searching many files, sometimes you only want to know *which files* contain a match, not the matching lines themselves:
+
+[source,bash,role=execute]
+----
+grep -l 'admin' ~/grep-lab/configs/*
+----
+
+This is the opposite of `-L`, which lists files that do *not* contain the pattern:
+
+[source,bash,role=execute]
+----
+grep -L 'admin' ~/grep-lab/configs/*
+----
+
+== Recursive Search with -r
+
+To search through all files in a directory and its subdirectories, use `-r`:
+
+[source,bash,role=execute]
+----
+grep -r 'superbiz' ~/grep-lab/
+----
+
+Combine with `-l` to just list the files:
+
+[source,bash,role=execute]
+----
+grep -rl 'superbiz' ~/grep-lab/
+----
+
+== Showing Context with -A, -B, and -C
+
+Sometimes the matching line alone isn't enough -- you need the surrounding context.
+
+* `-A NUM` -- show NUM lines **A**fter the match
+* `-B NUM` -- show NUM lines **B**efore the match
+* `-C NUM` -- show NUM lines of **C**ontext (before and after)
+
+[source,bash,role=execute]
+----
+grep -A 2 'ERROR' ~/grep-lab/syslog-extract.txt
+----
+
+[source,bash,role=execute]
+----
+grep -B 2 'Failed password' ~/grep-lab/syslog-extract.txt
+----
+
+[source,bash,role=execute]
+----
+grep -C 1 'manager_scott' ~/grep-lab/syslog-extract.txt
+----
+
+== Combining Options
+
+grep options can be combined. Find all non-comment, non-empty lines in the firewall rules, with line numbers:
+
+[source,bash,role=execute]
+----
+grep -vn '^#' ~/grep-lab/configs/firewall-rules.conf | grep -v '^[0-9]*:$'
+----
+
+Count how many DROP rules exist in the firewall:
+
+[source,bash,role=execute]
+----
+grep -c 'DROP' ~/grep-lab/configs/firewall-rules.conf
+----
+
+== Using grep with Pipes
+
+`grep` is frequently used in pipelines with other commands. This is a critical skill for any sysadmin.
+
+Find running services related to ssh:
+
+[source,bash,role=execute]
+----
+systemctl list-units --type=service --state=running | grep -i ssh
+----
+
+Find your user's processes:
+
+[source,bash,role=execute]
+----
+ps aux | grep rhel
+----
+
+Check which ports are listening:
+
+[source,bash,role=execute]
+----
+ss -tlnp | grep -i listen
+----
+
+== Practice Exercises
+
+Try these on your own:
+
+1. Count how many lines in the syslog contain "web-server-01"
+2. Find all lines in the access log that do NOT contain "200" (non-OK responses)
+3. Recursively find which files mention "172.16.0.20" (Scott's PC)
+4. Show the 2 lines before and after each "Warning" in the syslog
+
+[source,bash,role=execute]
+----
+grep -c 'web-server-01' ~/grep-lab/syslog-extract.txt
+----
+
+[source,bash,role=execute]
+----
+grep -v '200' ~/grep-lab/access.log
+----
+
+[source,bash,role=execute]
+----
+grep -rl '172.16.0.20' ~/grep-lab/
+----
+
+[source,bash,role=execute]
+----
+grep -C 2 'Warning' ~/grep-lab/syslog-extract.txt
+----
+
+[TIP]
+====
+When in doubt, try `man grep` to see the full list of options. Being comfortable reading man pages is a valuable skill -- it's the fastest way to find what you need without leaving the terminal.
+====
+
+Click *Next* to learn about regular expressions -- the real power behind `grep`.

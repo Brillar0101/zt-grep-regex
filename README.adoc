@@ -1,0 +1,61 @@
+=== Getting Started
+
+* Create a git repo from this template
+* Clone the repo and *cd* into it
+
+=== Lab Overview
+
+This lab teaches you how to **use grep and regular expressions to analyze text**.
+
+Participants will learn:
+
+* Basic grep usage and syntax
+* Essential grep options (-i, -v, -n, -c, -r, -l, -w, -A, -B, -C)
+* Basic Regular Expressions (BRE) -- anchors, character classes, dot, star
+* Extended Regular Expressions (ERE) -- alternation, repetition, grouping
+* Practical grep usage with system files and pipelines
+
+=== Modules
+
+* *Module 01* - Introduction to grep
+* *Module 02* - grep Options and Flags
+* *Module 03* - Regular Expressions with grep
+* *Module 04* - Practical Challenges
+
+=== Directory Structure
+
+.tree output
+[source,shell]
+----
+.
+├── README.adoc
+├── config
+│   ├── firewall.yaml
+│   ├── instances.yaml
+│   └── networks.yaml
+├── content
+│   ├── antora.yml
+│   └── modules/ROOT
+│       ├── assets/images
+│       │   └── example-image.png
+│       └── pages
+│           ├── module-01.adoc
+│           ├── module-02.adoc
+│           ├── module-03.adoc
+│           └── module-04.adoc
+├── runtime-automation
+│   ├── ansible.cfg
+│   ├── inventory
+│   ├── main.yml
+│   ├── module-01/
+│   ├── module-02/
+│   ├── module-03/
+│   └── module-04/
+├── setup-automation
+│   ├── ansible.cfg
+│   ├── main.yml
+│   └── setup-rhel.sh
+├── site.yml
+├── ui-config.yml
+└── utilities
+----

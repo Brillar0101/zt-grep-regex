@@ -1,0 +1,23 @@
+---
+
+antora:
+  name: modules
+  dir: www
+  modules:
+    - name: module-01
+      label: "Introduction to grep"
+      solveButton: false
+    - name: module-02
+      label: "grep Options and Flags"
+      solveButton: false
+    - name: module-03
+      label: "Regular Expressions"
+      solveButton: false
+    - name: module-04
+      label: "Practical Challenges"
+      solveButton: false
+
+tabs:
+  - name: ">_ terminal"
+    url: /wetty
+

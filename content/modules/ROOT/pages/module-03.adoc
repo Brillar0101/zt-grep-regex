@@ -1,0 +1,269 @@
+= Regular Expressions with grep
+
+== What Are Regular Expressions?
+
+Regular expressions (regex) are patterns that describe sets of strings. Instead of searching for an exact word like "admin", you can search for patterns like "any line that starts with a number" or "any IP address."
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Regular expressions are where grep goes from useful to indispensable. You should know both Basic Regular Expressions (BRE) and Extended Regular Expressions (ERE). Don't worry -- once you learn the building blocks, they snap together like puzzle pieces.
+
+The key thing to remember: always wrap your regex in single quotes to prevent the shell from interpreting special characters.
+
+-Nate
+====
+
+== Basic Regular Expressions (BRE)
+
+By default, `grep` uses Basic Regular Expressions. Here are the essential metacharacters:
+
+[cols="1,3,2"]
+|===
+|Character |Meaning |Example
+
+|`.`
+|Matches any single character
+|`g.t` matches "got", "get", "gut"
+
+|`*`
+|Matches zero or more of the preceding character
+|`go*d` matches "gd", "god", "good"
+
+|`^`
+|Matches the beginning of a line
+|`^Error` matches lines starting with "Error"
+
+|`$`
+|Matches the end of a line
+|`done$` matches lines ending with "done"
+
+|`[]`
+|Matches any one character in the brackets
+|`[aeiou]` matches any vowel
+
+|`[^]`
+|Matches any character NOT in the brackets
+|`[^0-9]` matches any non-digit
+
+|`\`
+|Escapes a special character
+|`\.` matches a literal dot
+|===
+
+== Anchors: ^ and $
+
+The caret `^` matches the start of a line. Find all lines that begin with "ERROR":
+
+[source,bash,role=execute]
+----
+grep '^ERROR' ~/grep-lab/access.log
+----
+
+The dollar sign `$` matches the end of a line. Find all lines ending with "128":
+
+[source,bash,role=execute]
+----
+grep '128$' ~/grep-lab/access.log
+----
+
+Combine both to find blank lines (start immediately followed by end):
+
+[source,bash,role=execute]
+----
+grep '^$' ~/grep-lab/network-hosts.txt
+----
+
+Or count them:
+
+[source,bash,role=execute]
+----
+grep -c '^$' ~/grep-lab/network-hosts.txt
+----
+
+== The Dot: Match Any Character
+
+The dot `.` matches any single character. Find lines where "server" is followed by any character and then a digit:
+
+[source,bash,role=execute]
+----
+grep 'server.0' ~/grep-lab/syslog-extract.txt
+----
+
+Find entries with any IP starting with "192.168.1." followed by any two characters:
+
+[source,bash,role=execute]
+----
+grep '192\.168\.1\...' ~/grep-lab/access.log
+----
+
+Notice the escaped dots `\.` -- these match literal periods, while the unescaped dots match any character.
+
+== Character Classes: [ ]
+
+Square brackets define a set of characters to match. Find lines containing any digit:
+
+[source,bash,role=execute]
+----
+grep '[0-9]' ~/grep-lab/employees.txt
+----
+
+Find lines that start with either "ACCEPT" or "DROP":
+
+[source,bash,role=execute]
+----
+grep '^[AD]' ~/grep-lab/configs/firewall-rules.conf
+----
+
+Find any line containing an uppercase letter followed by a lowercase letter:
+
+[source,bash,role=execute]
+----
+grep '[A-Z][a-z]' ~/grep-lab/syslog-extract.txt
+----
+
+=== Negated Character Classes
+
+The caret inside brackets negates the class. Find lines that do NOT start with a digit or hash:
+
+[source,bash,role=execute]
+----
+grep '^[^0-9#]' ~/grep-lab/network-hosts.txt
+----
+
+== The Star: Zero or More Repetitions
+
+The `*` matches zero or more of the preceding character. Find "admin" with any amount of text after it on the line:
+
+[source,bash,role=execute]
+----
+grep 'admin.*superbiz' ~/grep-lab/employees.txt
+----
+
+The pattern `.*` means "any character, any number of times" -- it's the regex wildcard.
+
+Find log entries from any server starting with "web":
+
+[source,bash,role=execute]
+----
+grep 'web-server-.*:' ~/grep-lab/syslog-extract.txt
+----
+
+== Extended Regular Expressions (ERE)
+
+Use `grep -E` (or `egrep`) for Extended Regular Expressions, which add these metacharacters:
+
+[cols="1,3,2"]
+|===
+|Character |Meaning |Example
+
+|`+`
+|One or more of the preceding
+|`go+d` matches "god", "good", but not "gd"
+
+|`?`
+|Zero or one of the preceding
+|`colou?r` matches "color" and "colour"
+
+|`{n}`
+|Exactly n repetitions
+|`[0-9]{3}` matches exactly three digits
+
+|`{n,m}`
+|Between n and m repetitions
+|`[0-9]{1,3}` matches 1 to 3 digits
+
+|`\|`
+|Alternation (OR)
+|`cat\|dog` matches "cat" or "dog"
+
+|`()`
+|Grouping
+|`(ab)+` matches "ab", "abab", etc.
+|===
+
+== Alternation with |
+
+Search for lines containing "ERROR" or "WARNING":
+
+[source,bash,role=execute]
+----
+grep -E 'ERROR|WARNING' ~/grep-lab/syslog-extract.txt
+----
+
+Find lines mentioning either "web" or "app" servers:
+
+[source,bash,role=execute]
+----
+grep -E 'web-server|app-server' ~/grep-lab/syslog-extract.txt
+----
+
+== Repetition with + and {n}
+
+The `+` requires one or more matches. Find lines with one or more digits together:
+
+[source,bash,role=execute]
+----
+grep -E '[0-9]+' ~/grep-lab/employees.txt
+----
+
+Use `{n}` for an exact count. Match IP address patterns (groups of 1-3 digits separated by dots):
+
+[source,bash,role=execute]
+----
+grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' ~/grep-lab/access.log
+----
+
+Find phone numbers in the format 555-XXXX:
+
+[source,bash,role=execute]
+----
+grep -E '555-[0-9]{4}' ~/grep-lab/employees.txt
+----
+
+== Grouping with ( )
+
+Parentheses group parts of a pattern. Find entries for "server-01" or "server-02":
+
+[source,bash,role=execute]
+----
+grep -E 'server-(01|02)' ~/grep-lab/syslog-extract.txt
+----
+
+Find repeated patterns of "Failed password":
+
+[source,bash,role=execute]
+----
+grep -E '(Failed password).*(Failed password)' ~/grep-lab/syslog-extract.txt
+----
+
+== Practice: Combining It All
+
+Find all IP addresses in the 192.168.x.x range from the access log:
+
+[source,bash,role=execute]
+----
+grep -E '^192\.168\.[0-9]{1,3}\.[0-9]{1,3}' ~/grep-lab/access.log
+----
+
+Find all ERROR or Warning messages (case-insensitive) with line numbers:
+
+[source,bash,role=execute]
+----
+grep -inE 'error|warning' ~/grep-lab/syslog-extract.txt
+----
+
+Find all lines in sshd logs that show either "Accepted" or "Failed":
+
+[source,bash,role=execute]
+----
+grep -E 'sshd.*\[(Accepted|Failed)' ~/grep-lab/syslog-extract.txt
+----
+
+[TIP]
+====
+Remember: basic `grep` uses BRE (you must escape `+`, `?`, `{`, `|`, `(` with a backslash), while `grep -E` uses ERE (these characters are special by default). In practice, using `grep -E` is generally easier and less error-prone.
+====
+
+Click *Next* for a set of practical challenges that combine everything you've learned.

@@ -1,0 +1,219 @@
+= Practical Challenges
+
+== Putting It All Together
+
+[quote, Manager Scott]
+____
+Great news! Upper management wants a full audit report by end of day. I need you to find out: who's accessing the servers, what errors are happening, and whether our firewall rules are correct. I started writing the report but then my computer crashed. Anyway, you've got this!
+____
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Don't panic. These are exactly the kinds of questions you'll face as a sysadmin. Take them one at a time. Everything you need is in the lab files.
+
+I've set up each challenge to test a different combination of skills. Try to solve them yourself before looking at the solutions below each one.
+
+-Nate
+====
+
+== Challenge 1: Security Audit
+
+Manager Scott's account (username `manager_scott`) has been flagged for suspicious activity. Find every action he attempted across all lab files.
+
+*Your task:* Recursively search all files in `~/grep-lab/` for any mention of `manager_scott`, showing the filename and line number.
+
+_Try it yourself first, then check the solution._
+
+[source,bash,role=execute]
+----
+grep -rn 'manager_scott' ~/grep-lab/
+----
+
+== Challenge 2: Failed Access Attempts
+
+Security wants to know how many failed login attempts came from IP address `10.0.0.200`.
+
+*Your task:* Find all lines mentioning both "Failed" and "10.0.0.200" in the syslog, and count them.
+
+[source,bash,role=execute]
+----
+grep 'Failed' ~/grep-lab/syslog-extract.txt | grep -c '10.0.0.200'
+----
+
+Or in a single grep with ERE:
+
+[source,bash,role=execute]
+----
+grep -cE 'Failed.*10\.0\.0\.200' ~/grep-lab/syslog-extract.txt
+----
+
+== Challenge 3: Find All Errors and Warnings
+
+Generate a summary of all ERROR and WARNING messages from both the access log and syslog, with line numbers, case-insensitive.
+
+*Your task:* Search both files at once for "error" or "warning" regardless of case.
+
+[source,bash,role=execute]
+----
+grep -inE 'error|warning' ~/grep-lab/access.log ~/grep-lab/syslog-extract.txt
+----
+
+== Challenge 4: Extract Engineering Team
+
+HR needs a list of all Engineering department employees.
+
+*Your task:* Find all Engineering employees from the employees file, showing only their lines.
+
+[source,bash,role=execute]
+----
+grep -w 'Engineering' ~/grep-lab/employees.txt
+----
+
+Now count them:
+
+[source,bash,role=execute]
+----
+grep -cw 'Engineering' ~/grep-lab/employees.txt
+----
+
+== Challenge 5: Network Segmentation
+
+The network team wants to verify which hosts are on the 192.168.x.x production network versus the 10.0.x.x development network.
+
+*Your task:* First show all production hosts, then all dev hosts.
+
+[source,bash,role=execute]
+----
+grep -E '^192\.168\.' ~/grep-lab/network-hosts.txt
+----
+
+[source,bash,role=execute]
+----
+grep -E '^10\.0\.' ~/grep-lab/network-hosts.txt
+----
+
+== Challenge 6: Firewall Analysis
+
+Find all firewall rules that DROP traffic, and separately, find all rules that affect the 192.168.1.0/24 subnet.
+
+[source,bash,role=execute]
+----
+grep '^DROP' ~/grep-lab/configs/firewall-rules.conf
+----
+
+[source,bash,role=execute]
+----
+grep '192.168.1.0/24' ~/grep-lab/configs/firewall-rules.conf
+----
+
+== Challenge 7: SSH Configuration Check
+
+Security policy requires that root login is disabled and that specific users are allowed. Verify the SSH configuration.
+
+*Your task:* Find lines related to root login, authentication, and user access in the SSH config.
+
+[source,bash,role=execute]
+----
+grep -iE 'root|permit|allow|deny' ~/grep-lab/configs/sshd_config
+----
+
+== Challenge 8: Extract HTTP Status Codes
+
+Find all requests in the access log that returned a non-200 status code (errors, forbidden, etc.).
+
+*Your task:* Show all access log entries that do NOT contain " 200 " as the status code, excluding ERROR/WARNING lines.
+
+[source,bash,role=execute]
+----
+grep -vE '^(ERROR|WARNING)' ~/grep-lab/access.log | grep -v '" 200 '
+----
+
+== Challenge 9: Identify High-Salary Employees
+
+Find all employees with a salary of 80000 or higher (five-digit salaries starting with 8 or 9).
+
+[source,bash,role=execute]
+----
+grep -E '[89][0-9]{4}$' ~/grep-lab/employees.txt
+----
+
+== Challenge 10: System Log Timeline
+
+Find all syslog entries that occurred between 08:00 and 08:59 (the first hour of activity):
+
+[source,bash,role=execute]
+----
+grep -E 'Mar 15 08:[0-5][0-9]' ~/grep-lab/syslog-extract.txt
+----
+
+Now find entries from 09:00 onward:
+
+[source,bash,role=execute]
+----
+grep -E 'Mar 15 09:[0-5][0-9]' ~/grep-lab/syslog-extract.txt
+----
+
+== Bonus: Searching Real System Files
+
+These commands work on actual system files you'll encounter as a sysadmin:
+
+Find all users with a login shell (not `/sbin/nologin` or `/bin/false`):
+
+[source,bash,role=execute]
+----
+grep -v -E 'nologin|false' /etc/passwd
+----
+
+Find all active (uncommented) lines in a config file:
+
+[source,bash,role=execute]
+----
+grep -v '^#' /etc/ssh/sshd_config | grep -v '^$'
+----
+
+Check which filesystems are configured to mount at boot:
+
+[source,bash,role=execute]
+----
+grep -v '^#' /etc/fstab
+----
+
+== Key Takeaways
+
+[IMPORTANT]
+====
+Make sure you are comfortable with these grep skills:
+
+* **Basic search**: `grep 'pattern' file`
+* **Case-insensitive**: `grep -i`
+* **Count matches**: `grep -c`
+* **Line numbers**: `grep -n`
+* **Invert match**: `grep -v`
+* **Whole words**: `grep -w`
+* **Recursive search**: `grep -r`
+* **List filenames**: `grep -l`
+* **Context lines**: `grep -A`, `-B`, `-C`
+* **Anchors**: `^` (start of line), `$` (end of line)
+* **Character classes**: `[abc]`, `[0-9]`, `[^abc]`
+* **Any character**: `.`
+* **Repetition**: `*` (zero or more)
+* **Extended regex** (`grep -E`): `+`, `?`, `{n,m}`, `|`, `()`
+* **Pipes**: `command | grep 'pattern'`
+
+All configurations must persist after reboot -- while `grep` itself doesn't change system state, it is the tool you'll use to *verify* that your other configurations are correct.
+====
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Nice work getting through all that. grep and regex are tools you'll reach for every single day -- reading logs, checking configs, piping output from other commands. Being able to quickly find information is one of the most valuable sysadmin skills, and now you've got it.
+
+Next time Scott breaks something, you'll know exactly how to find out what happened.
+
+-Nate
+====
+
+Congratulations! You have completed the **Grep and Regular Expressions** lab.

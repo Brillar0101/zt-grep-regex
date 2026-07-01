@@ -1,0 +1,147 @@
+= Introduction to grep
+
+== The Situation at Super-Business
+
+[quote, Manager Scott]
+____
+I need someone to go through our server logs and find out who's been accessing the admin panel. I tried opening the log file in a text editor and scrolling through it, but there are thousands of lines. There has to be a better way... right?
+____
+
+There is indeed a better way, and it's called `grep`. In this lab you will learn how to use `grep` and regular expressions to search through text files quickly and efficiently -- a core skill for any system administrator.
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Hey, welcome aboard. Scott's right that we need to audit the logs, but scrolling through files manually is... not it. The `grep` command is one of the most powerful tools in a sysadmin's toolkit. It searches files for patterns and prints matching lines. Once you get comfortable with it, you'll use it every single day.
+
+Let's start with the basics.
+
+-Nate
+====
+
+== What is grep?
+
+`grep` stands for **G**lobal **R**egular **E**xpression **P**rint. It searches input files for lines that match a given pattern and prints those lines to standard output.
+
+The basic syntax is:
+
+[source,bash]
+----
+grep 'pattern' filename
+----
+
+== Your Lab Environment
+
+Your home directory contains a `grep-lab/` folder with several files prepared for this lab:
+
+* `access.log` -- A web server access log
+* `employees.txt` -- An employee directory listing
+* `network-hosts.txt` -- A network host inventory
+* `syslog-extract.txt` -- System log messages
+* `configs/` -- A directory with configuration files
+
+Take a look at what's available:
+
+[source,bash,role=execute]
+----
+ls -la ~/grep-lab/
+----
+
+[source,bash,role=execute]
+----
+ls -la ~/grep-lab/configs/
+----
+
+== Basic grep Usage
+
+Let's start simple. Search for all lines containing the word "admin" in the access log:
+
+[source,bash,role=execute]
+----
+grep 'admin' ~/grep-lab/access.log
+----
+
+Notice that `grep` printed every line that contains the string "admin" anywhere in the line.
+
+Now search for "ERROR" in the access log:
+
+[source,bash,role=execute]
+----
+grep 'ERROR' ~/grep-lab/access.log
+----
+
+== Case Sensitivity
+
+By default, `grep` is case-sensitive. Try searching for "error" (lowercase):
+
+[source,bash,role=execute]
+----
+grep 'error' ~/grep-lab/access.log
+----
+
+You should get no results because the log file uses "ERROR" in uppercase. To perform a case-insensitive search, use the `-i` flag:
+
+[source,bash,role=execute]
+----
+grep -i 'error' ~/grep-lab/access.log
+----
+
+Now both "ERROR" and any other case variations will match.
+
+== Searching Multiple Files
+
+You can search across multiple files by listing them:
+
+[source,bash,role=execute]
+----
+grep 'admin' ~/grep-lab/access.log ~/grep-lab/employees.txt
+----
+
+When searching multiple files, `grep` prefixes each match with the filename so you know where it came from.
+
+== Searching System Files
+
+As a sysadmin, you'll frequently grep through system files. Try searching `/etc/passwd` for your user:
+
+[source,bash,role=execute]
+----
+grep 'rhel' /etc/passwd
+----
+
+Or find which shells are available on the system:
+
+[source,bash,role=execute]
+----
+grep -i 'bash\|nologin' /etc/shells
+----
+
+== Quick Practice
+
+Try these on your own before moving to the next module:
+
+1. Search for "manager_scott" in the access log
+2. Search for "Engineering" in the employees file
+3. Search for "Failed" in the syslog extract
+
+[source,bash,role=execute]
+----
+grep 'manager_scott' ~/grep-lab/access.log
+----
+
+[source,bash,role=execute]
+----
+grep 'Engineering' ~/grep-lab/employees.txt
+----
+
+[source,bash,role=execute]
+----
+grep 'Failed' ~/grep-lab/syslog-extract.txt
+----
+
+[IMPORTANT]
+====
+Practice these commands until they become second nature. You'll use `grep` every day as a system administrator.
+====
+
+Click *Next* to learn about the many useful options and flags that make `grep` even more powerful.
